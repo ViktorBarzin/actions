@@ -1,0 +1,31 @@
+name: release
+description: >-
+  Give a master build its semver release: the next vX.Y.Z from conventional
+  commits (at least a patch), tagged on the Canonical Forgejo repo. Outputs the
+  version to tag the image with and to deploy.
+inputs:
+  forgejo-token:
+    description: Forgejo token that may push tags to the repo (the FORGEJO_GIT_TOKEN secret).
+    required: true
+  forgejo-repo:
+    description: <owner>/<name> of the Canonical repo on Forgejo.
+    default: viktor/${{ github.event.repository.name }}
+outputs:
+  version:
+    description: X.Y.Z, the image tag the deploy sets.
+    value: ${{ steps.release.outputs.version }}
+  tag:
+    description: vX.Y.Z, the git tag.
+    value: ${{ steps.release.outputs.tag }}
+runs:
+  using: composite
+  steps:
+    - id: release
+      shell: bash
+      env:
+        RELEASE_REMOTE: https://ci:${{ inputs.forgejo-token }}@forgejo.viktorbarzin.me/${{ inputs.forgejo-repo }}.git
+      run: |
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        git config user.email ci@viktorbarzin.me
+        git config user.name release
+        "$GITHUB_ACTION_PATH/release.sh"
