@@ -26,7 +26,7 @@ re-run of the same build releases nothing new.
       - uses: actions/checkout@v6
       - id: release
         if: github.ref == 'refs/heads/master'
-        uses: ViktorBarzin/actions/release@v1.1.0
+        uses: ViktorBarzin/actions/release@v1.2.0
         with:
           forgejo-token: ${{ secrets.FORGEJO_GIT_TOKEN }}
       - uses: docker/build-push-action@v7

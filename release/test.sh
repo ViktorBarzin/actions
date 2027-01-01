@@ -76,6 +76,13 @@ EOF
 chmod +x "$WORK/remote.git/hooks/pre-receive"; rm -rf "$WORK/other"
 run; check "a version another build took fails the release" "failed" "$([ "$rc" -ne 0 ] && echo failed || echo "succeeded with $version")"
 
+# Tags that are not versions (archive/..., a bare "v2") are not releases.
+setup; commit "feat: a"; tag_remote v0.3.0; tag_remote archive/old-master; tag_remote v2; commit "fix: b"
+run; check "non-version tags are ignored" "0.3.1" "$version"
+
+setup; commit "chore: start"; tag_remote archive/old-master; commit "fix: b"
+run; check "a repo with only non-version tags starts at 0.0.1" "0.0.1" "$version"
+
 # A repo whose Canonical copy is on GitHub: no RELEASE_REMOTE, so the tag
 # goes to the checkout's own origin.
 setup; commit "feat: a"; tag_remote v0.1.0; commit "fix: b"

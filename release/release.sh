@@ -45,7 +45,13 @@ else
     tar -xzf "$dir/svu.tgz" -C "$dir" svu
     svu=$dir/svu
   fi
-  tag=$("$svu" next --always)
+  # Only vX.Y.Z tags are releases: svu stops at any other tag it cannot
+  # parse (archive/old-master, v2), and finds no base when none matches.
+  if git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+    tag=$("$svu" next --always --tag.pattern 'v[0-9]*.[0-9]*.[0-9]*')
+  else
+    tag=v0.0.1
+  fi
   git tag "$tag" HEAD
   git push --quiet "$RELEASE_REMOTE" "refs/tags/$tag"
   echo "released $tag"
