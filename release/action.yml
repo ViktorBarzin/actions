@@ -5,8 +5,11 @@ description: >-
   version to tag the image with and to deploy.
 inputs:
   forgejo-token:
-    description: Forgejo token that may push tags to the repo (the FORGEJO_GIT_TOKEN secret).
-    required: true
+    description: >-
+      Forgejo token that may push tags to the repo (the FORGEJO_GIT_TOKEN
+      secret). Leave it out for a repo kept only on GitHub: the tag then goes
+      to GitHub, and the job needs permissions contents: write.
+    default: ""
   forgejo-repo:
     description: <owner>/<name> of the Canonical repo on Forgejo.
     default: viktor/${{ github.event.repository.name }}
@@ -23,8 +26,12 @@ runs:
     - id: release
       shell: bash
       env:
-        RELEASE_REMOTE: https://ci:${{ inputs.forgejo-token }}@forgejo.viktorbarzin.me/${{ inputs.forgejo-repo }}.git
+        FORGEJO_TOKEN: ${{ inputs.forgejo-token }}
+        FORGEJO_REPO: ${{ inputs.forgejo-repo }}
       run: |
+        if [ -n "$FORGEJO_TOKEN" ]; then
+          export RELEASE_REMOTE="https://ci:${FORGEJO_TOKEN}@forgejo.viktorbarzin.me/${FORGEJO_REPO}.git"
+        fi
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
         git config user.email ci@viktorbarzin.me
         git config user.name release

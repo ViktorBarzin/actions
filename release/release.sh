@@ -4,14 +4,17 @@
 # BREAKING CHANGE: major), and at least a patch when no commit asks for one,
 # so every release has its own version. The tag goes to RELEASE_REMOTE, the
 # Canonical Forgejo repo: tags pushed to the GitHub mirror are wiped by the
-# next mirror sync.
+# next mirror sync. A repo kept only on GitHub tags its origin instead.
 #
 # A commit that already carries a vX.Y.Z tag keeps it, so a re-run releases
 # the same version. A push the remote refuses (another build took the
 # version first) fails the release; the caller's concurrency group keeps two
 # master builds of one repo from racing.
 #
-# In:  RELEASE_REMOTE  URL of the Canonical repo (with credentials)
+# In:  RELEASE_REMOTE  URL of the Canonical repo (with credentials); unset
+#                      for a repo whose Canonical copy is on GitHub: the tag
+#                      then goes to the checkout's origin (the workflow needs
+#                      permissions: contents: write)
 #      GITHUB_OUTPUT   file the outputs are appended to
 # Out: version=X.Y.Z (image tag), tag=vX.Y.Z (git tag)
 set -euo pipefail
@@ -19,7 +22,7 @@ set -euo pipefail
 SVU_VERSION=3.4.1
 SVU_SHA256=7ee8c91998c15109130638dc661a912d5f426e2f8642f6f6c04e6502be920770 # svu_3.4.1_linux_amd64.tar.gz
 
-: "${RELEASE_REMOTE:?RELEASE_REMOTE is not set}"
+RELEASE_REMOTE=${RELEASE_REMOTE:-origin}
 : "${GITHUB_OUTPUT:?GITHUB_OUTPUT is not set}"
 
 # Actions' checkout defaults to one commit with no tags; svu needs the

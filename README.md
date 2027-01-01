@@ -26,7 +26,7 @@ re-run of the same build releases nothing new.
       - uses: actions/checkout@v6
       - id: release
         if: github.ref == 'refs/heads/master'
-        uses: ViktorBarzin/actions/release@v1.0.0
+        uses: ViktorBarzin/actions/release@v1.1.0
         with:
           forgejo-token: ${{ secrets.FORGEJO_GIT_TOKEN }}
       - uses: docker/build-push-action@v7
@@ -36,6 +36,8 @@ re-run of the same build releases nothing new.
 ```
 
 Outputs: `version` (`X.Y.Z`, the image tag the deploy sets) and `tag`
-(`vX.Y.Z`). Input `forgejo-repo` defaults to `viktor/<GitHub repo name>`.
+(`vX.Y.Z`). Input `forgejo-repo` defaults to `viktor/<GitHub repo name>`. A
+repo kept only on GitHub leaves out `forgejo-token`: the tag goes to GitHub,
+and the job needs `permissions: contents: write`.
 
 Tests: `release/test.sh` runs the script against a local bare repo.

@@ -76,4 +76,11 @@ EOF
 chmod +x "$WORK/remote.git/hooks/pre-receive"; rm -rf "$WORK/other"
 run; check "a version another build took fails the release" "failed" "$([ "$rc" -ne 0 ] && echo failed || echo "succeeded with $version")"
 
+# A repo whose Canonical copy is on GitHub: no RELEASE_REMOTE, so the tag
+# goes to the checkout's own origin.
+setup; commit "feat: a"; tag_remote v0.1.0; commit "fix: b"
+out="$WORK/out"; : >"$out"; rc=0
+(cd "$WORK/clone" && unset RELEASE_REMOTE && GITHUB_OUTPUT="$out" "$HERE/release.sh") >"$WORK/log" 2>&1 || rc=$?
+check "without RELEASE_REMOTE the tag goes to origin" yes "$(on_remote v0.1.1 "$(git -C "$WORK/clone" rev-parse HEAD)")"
+
 exit $fail
